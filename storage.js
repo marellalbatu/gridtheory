@@ -28,21 +28,18 @@ function makeDatabase(uid) {
 }
 
 // Resizes photos client-side for fast loading, then uploads to Firebase Cloud Storage
-function makePhotoStore(uid) {
+function makePhotoStore() {
   return {
     async upload(file) {
       const img = await createImageBitmap(file);
-      const scale = Math.min(1, 1080 / Math.max(img.width, img.height));
+      // Keep photos compact (max 480px) so they fit comfortably inside Firestore's 1 MB document limit
+      const scale = Math.min(1, 480 / Math.max(img.width, img.height));
       const canvas = document.createElement('canvas');
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
       canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.82));
-      const fileName = `companies/${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`;
-      const ref = storage.ref(fileName);
-      await ref.put(blob);
-      const url = await ref.getDownloadURL();
+      const url = canvas.toDataURL('image/jpeg', 0.65);
       return { id: url, url };
     }
   };
