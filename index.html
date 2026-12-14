@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
 </head>
 <body>
 
@@ -37,7 +38,7 @@
 
 <div class="app" id="appShell" hidden>
   <nav class="rail" aria-label="Sections">
-    <div class="logo" id="logo">Y</div>
+    <button type="button" class="logo" id="logo" title="Account settings" aria-label="Account settings">Y</button>
     <a href="#top" title="Overview">⌂</a>
     <a href="#customize" title="Customize Grid">❖</a>
     <a href="#setup" title="Setup">✓</a>
@@ -71,11 +72,8 @@
 
     <!-- Company Instagram Layout, Icon, Email & Brand Customizer -->
     <details class="card setup" id="customize">
-      <summary>Customize Instagram layout, icon & account</summary>
+      <summary>Customize Instagram layout & colors</summary>
       <div class="fields" style="margin-top:12px">
-        <label>Icon (Emoji or 1–4 Letters)
-          <input type="text" id="bIcon" maxlength="4" placeholder="G or ✨">
-        </label>
         <label>Grid Aspect Ratio
           <select id="bRatio">
             <option value="4/5">4:5 Portrait (2025/2026 IG Grid)</option>
@@ -104,18 +102,6 @@
         </label>
       </div>
 
-      <form id="emailForm" class="fields" style="margin-top:8px">
-        <label>Change Account Email
-          <input type="email" id="newEmail" placeholder="new-email@company.com">
-        </label>
-        <label>Current Password (to confirm)
-          <input type="password" id="currentPassForEmail" placeholder="••••••••">
-        </label>
-        <div style="display:flex;align-items:end">
-          <button type="submit" class="btn" id="btnChangeEmail">Update Email</button>
-        </div>
-      </form>
-      <p class="note" id="emailMsg"></p>
     </details>
 
     <details class="card setup" id="setup" open>
@@ -130,7 +116,13 @@
         <div class="eyebrow">Post by post</div>
         <h2>Schedule</h2>
       </div>
-      <button class="btn fill" id="add">+ Add a post</button>
+      <div class="head-acts">
+        <select id="view" aria-label="Choose schedule">
+          <option value="posts">Instagram posts</option>
+          <option value="reels">Instagram reels</option>
+        </select>
+        <button class="btn fill" id="add">+ Add a post</button>
+      </div>
     </div>
 
     <div class="sched">
@@ -173,6 +165,34 @@
     </div>
   </aside>
 </div>
+
+<dialog id="account" class="card">
+  <div class="account-head"><h2>Your account</h2><button type="button" class="btn" id="closeAccount">Done</button></div>
+  <div class="account-photo">
+    <div class="logo" id="photoPreview">Y</div>
+    <label class="btn">Choose photo<input type="file" id="photoFile" accept="image/*" hidden></label>
+    <button type="button" class="link" id="removePhoto">Remove photo</button>
+  </div>
+  <p class="note" id="photoMsg"></p>
+  <div class="fields">
+        <label>Letters or emoji (used when there is no photo)
+          <input type="text" id="bIcon" maxlength="4" placeholder="G or ✨">
+        </label>
+  </div>
+  <p class="note">Signed in as <b id="currentEmail"></b></p>
+      <form id="emailForm" class="fields" style="margin-top:8px">
+        <label>Change Account Email
+          <input type="email" id="newEmail" placeholder="new-email@company.com">
+        </label>
+        <label>Current Password (to confirm)
+          <input type="password" id="currentPassForEmail" placeholder="••••••••">
+        </label>
+        <div style="display:flex;align-items:end">
+          <button type="submit" class="btn" id="btnChangeEmail">Update Email</button>
+        </div>
+      </form>
+      <p class="note" id="emailMsg"></p>
+</dialog>
 
 <!-- Firebase v10 Compat SDKs for drop-in browser usage -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
