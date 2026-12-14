@@ -19,11 +19,13 @@ const now = new Date(),
   pad = n => String(n).padStart(2, '0'),
   today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 let month = today.slice(0, 7);
+let view = 'posts'; // 'posts' or 'reels'
 
 const activePillars = () => (topics && Object.keys(topics).length ? topics : DEFAULT_PILLARS);
 const label = (m, o) => new Date(m + '-15T12:00').toLocaleDateString('en-US', o);
 const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const inMonth = () => Object.entries(posts).filter(([, p]) => (p.date || '').startsWith(month)).sort((a, b) => a[1].date.localeCompare(b[1].date));
+const inView = () => inMonth().filter(([, p]) => (p.type === 'Reel') === (view === 'reels'));
 const src = i => i;
 const say = t => $('status').textContent = t;
 const fail = () => say("That change didn't save. Check your connection and try again.");
@@ -68,12 +70,15 @@ function renderMix() {
 }
 
 function renderViews() {
-  const list = inMonth();
+  const monthList = inMonth(), list = inView();
+  document.body.classList.toggle('reels', view === 'reels');
+  $('view').value = view;
+  $('add').textContent = view === 'reels' ? '+ Add a reel' : '+ Add a post';
   if (!list.some(([i]) => i === sel)) sel = list[0]?.[0] || null;
-  $('mName').textContent = label(month, { month: 'long' });$('sAll').textContent = list.length;
-  const ok = list.filter(([, p]) => p.status === 'ok').length;
+  $('mName').textContent = label(month, { month: 'long' });$('sAll').textContent = monthList.length;
+  const ok = monthList.filter(([, p]) => p.status === 'ok').length;
   $('sOk').textContent = ok;
-  $('sWait').textContent = list.length - ok;
+  $('sWait').textContent = monthList.length - ok;
 
   const [y, m] = month.split('-').map(Number);
   let h = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map(d => `<span>${d}</span>`).join('') + '<div></div>'.repeat(new Date(y, m - 1, 1).getDay());
@@ -82,7 +87,7 @@ function renderViews() {
     h += `<div class="day ${date === today ? 'today' : ''}" data-date="${date}">${d}${list.filter(([, p]) => p.date === date).map(([i, p]) => tile(i, p)).join('')}</div>`;
   }
   $('cal').innerHTML = h;
-  $('grid').innerHTML = [...list].reverse().map(([i, p]) => tile(i, p)).join('');$('list').innerHTML = list.map(([i, p]) => `<button class="row ${i === sel ? 'on' : ''}" data-open="${esc(i)}">${tile(i, p).replace('<button', '<span').replace('</button>', '</span>').replace(/data-open="[^"]*"/, '')}<span><b>${esc(p.title || 'Untitled')}</b><small>${nice(p.date)} · ${esc(p.type)}</small></span></button>`).join('') || '<p class="note">No posts this month yet. Tap “Add a post”.</p>';
+  $('grid').innerHTML = [...list].reverse().map(([i, p]) => tile(i, p)).join('');$('list').innerHTML = list.map(([i, p]) => `<button class="row ${i === sel ? 'on' : ''}" data-open="${esc(i)}">${tile(i, p).replace('<button', '<span').replace('</button>', '</span>').replace(/data-open="[^"]*"/, '')}<span><b>${esc(p.title || 'Untitled')}</b><small>${nice(p.date)} · ${esc(p.type)}</small></span></button>`).join('') || '<p class="note">Nothing here this month yet. Tap the add button.</p>';
   renderMix();
 
   // Calendar year dropdown (Jan–Dec of selected year, plus any post months outside it)
@@ -118,7 +123,10 @@ function renderBrand() {
   }
   if ($('bIcon') && document.activeElement !== $('bIcon'))$('bIcon').value = brand.icon || '';
   const iconText = (brand.icon || brand.name || 'Y').trim().slice(0, 4).toUpperCase();
-  $('logo').textContent =$('logo2').textContent = iconText;
+  for (const id of ['logo', 'logo2', 'photoPreview']) {
+    $(id).textContent = brand.photo ? '' : iconText;
+    $(id).style.backgroundImage = brand.photo ? `url("${brand.photo}")` : '';
+  }
 
   // Apply company layout & theme customizations
   const root = document.documentElement.style;
@@ -161,7 +169,7 @@ document.addEventListener('click', e => {
   } else if (t.id === 'add') {
     const id = newId();
     const firstPillar = Object.keys(activePillars())[0] || 'Product';
-    posts[id] = { date: month === today.slice(0, 7) ? today : month + '-01', title: 'New post', type: TYPES[0], pillar: firstPillar, status: 'wait', caption: '', notes: '', images: [] };
+    posts[id] = { date: month === today.slice(0, 7) ? today : month + '-01', title: view === 'reels' ? 'New reel' : 'New post', type: view === 'reels' ? 'Reel' : TYPES[0], pillar: firstPillar, status: 'wait', caption: '', notes: '', images: [] };
     sel = id;
     persist();
     renderViews();
@@ -210,6 +218,7 @@ document.addEventListener('input', e => {
   const f = e.target.dataset.f;
   if (f && posts[sel] && (e.target.value !== '' || ['title', 'caption', 'notes'].includes(f))) {
     posts[sel] = { ...posts[sel], [f]: e.target.value };
+    if (f === 'type') view = e.target.value === 'Reel' ? 'reels' : 'posts';
     if (f === 'date') month = e.target.value.slice(0, 7);
     persist();
     renderViews();
@@ -225,7 +234,12 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'month') {
+  if (t.id === 'view') {
+    view = t.value;
+    sel = null;
+    renderViews();
+    renderDetail();
+  } else if (t.id === 'month') {
     month = t.value;
     sel = null;
     renderViews();
@@ -392,3 +406,35 @@ async function signIn(action) {
 $('authForm').addEventListener('submit', e => { e.preventDefault(); signIn('signInWithEmailAndPassword'); });
 $('btnSignup').addEventListener('click', () => signIn('createUserWithEmailAndPassword'));
 $('btnLogout').addEventListener('click', () => auth.signOut());
+
+// ---------- Account window (click the top-left icon) ----------
+$('logo').addEventListener('click', () => {
+  $('currentEmail').textContent = auth.currentUser?.email || '';
+  $('photoMsg').textContent = $('emailMsg').textContent = '';
+  $('account').showModal();
+});
+$('closeAccount').addEventListener('click', () => $('account').close());
+
+function setPhoto(photo) {
+  brand = { ...brand, photo };
+  save('meta', 'brand', brand);
+  renderBrand();
+}
+$('removePhoto').addEventListener('click', () => setPhoto(''));
+$('photoFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    // Crop to a square and shrink, so it saves quickly
+    const img = await createImageBitmap(file);
+    const side = Math.min(img.width, img.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 256, 256);
+    setPhoto(canvas.toDataURL('image/jpeg', 0.8));
+    $('photoMsg').textContent = 'Photo updated.';
+  } catch (err) {
+    $('photoMsg').textContent = "That photo couldn't be opened. Try a JPG or PNG.";
+  }
+  e.target.value = '';
+});
