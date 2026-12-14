@@ -1,0 +1,20 @@
+/* Sign-in screen hides after login */
+.app[hidden], .auth-gate[hidden] { display: none; }
+
+/* Checklist: groups stack without big gaps */
+.stages { display: block; columns: 250px; column-gap: 20px; }
+.stages > div { break-inside: avoid; margin-bottom: 8px; }
+
+/* Account icon and window */
+.logo { border: 0; padding: 0; background-size: cover; background-position: center; flex: none; }
+button.logo { cursor: pointer; }
+#account { width: min(520px, 92vw); max-height: 90vh; overflow: auto; }
+#account::backdrop { background: #0008; }
+.account-head, .account-photo, .head-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.account-head { justify-content: space-between; }
+.account-photo { margin-top: 14px; }
+.account-photo .logo { width: 88px; height: 88px; font-size: 30px; background-color: var(--brand-secondary); color: #fff; }
+
+/* Posts / reels dropdown */
+#view { border: 1.5px solid currentColor; border-radius: 99px; padding: 8px 12px; background-color: #fff; font-weight: 700; }
+body.reels #grid .tile { aspect-ratio: 9 / 16 !important; }
