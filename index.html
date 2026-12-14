@@ -37,7 +37,7 @@
 
 <div class="app" id="appShell" hidden>
   <nav class="rail" aria-label="Sections">
-    <div class="logo" id="logo">Y</div>
+    <button type="button" class="logo" id="logo" title="Account" aria-label="Open account settings">+</button>
     <a href="#top" title="Overview">⌂</a>
     <a href="#customize" title="Customize Grid">❖</a>
     <a href="#setup" title="Setup">✓</a>
@@ -71,11 +71,8 @@
 
     <!-- Company Instagram Layout, Icon, Email & Brand Customizer -->
     <details class="card setup" id="customize">
-      <summary>Customize Instagram layout, icon & account</summary>
+      <summary>Customize Instagram layout & colors</summary>
       <div class="fields" style="margin-top:12px">
-        <label>Icon (Emoji or 1–4 Letters)
-          <input type="text" id="bIcon" maxlength="4" placeholder="G or ✨">
-        </label>
         <label>Grid Aspect Ratio
           <select id="bRatio">
             <option value="4/5">4:5 Portrait (2025/2026 IG Grid)</option>
@@ -104,18 +101,6 @@
         </label>
       </div>
 
-      <form id="emailForm" class="fields" style="margin-top:8px">
-        <label>Change Account Email
-          <input type="email" id="newEmail" placeholder="new-email@company.com">
-        </label>
-        <label>Current Password (to confirm)
-          <input type="password" id="currentPassForEmail" placeholder="••••••••">
-        </label>
-        <div style="display:flex;align-items:end">
-          <button type="submit" class="btn" id="btnChangeEmail">Update Email</button>
-        </div>
-      </form>
-      <p class="note" id="emailMsg"></p>
     </details>
 
     <details class="card setup" id="setup" open>
@@ -141,7 +126,7 @@
       <div class="card">
         <div class="eyebrow">Your grid preview</div>
         <div class="prof">
-          <div class="logo" id="logo2">Y</div>
+          <button type="button" class="logo" id="logo2" title="Change photo" aria-label="Open account settings">+</button>
           <input class="brand" id="bHandle" placeholder="@yourhandle" aria-label="Handle" style="text-transform:none">
         </div>
         <textarea class="bio" id="bBio" rows="2" placeholder="Write your bio" aria-label="Bio"></textarea>
@@ -165,7 +150,7 @@
         <summary>Edit topics</summary>
         <div id="topicList"></div>
         <form id="topicForm" class="topic-add">
-          <input id="newTopic" placeholder="New topic name" aria-label="New topic name">
+          <input type="text" id="newTopic" placeholder="New topic name" aria-label="New topic name">
           <input type="color" id="newTopicColor" value="#7c4d2b" aria-label="Topic color">
           <button type="submit" class="btn">Add</button>
         </form>
@@ -173,13 +158,40 @@
     </div>
   </aside>
 </div>
-<script>
-window.addEventListener('error', e => {
-  document.getElementById('authError').textContent =
-    e.message ? `${e.message} (${e.filename}, line ${e.lineno})`
-              : `Could not load ${e.target.src || e.target.href}`;
-}, true);
-</script>
+
+<!-- Account window: opens from the circle icon -->
+<dialog class="card" id="account" aria-label="Account">
+  <div class="account-head">
+    <h2>Account</h2>
+    <form method="dialog"><button class="btn">Close</button></form>
+  </div>
+  <div class="account-photo">
+    <div class="logo" id="logo3">+</div>
+    <label class="btn" for="photoFile">Upload photo</label>
+    <input type="file" id="photoFile" accept="image/*" hidden>
+    <button type="button" class="link" id="removePhoto">Remove photo</button>
+  </div>
+  <p class="note" id="photoMsg"></p>
+  <div class="fields">
+    <label>Icon if no photo (emoji or 1–4 letters)
+      <input type="text" id="bIcon" maxlength="4" placeholder="G or ✨">
+    </label>
+  </div>
+  <form id="emailForm">
+    <p class="note" id="currentEmail"></p>
+    <div class="fields">
+      <label>New email
+        <input type="email" id="newEmail" placeholder="new-email@company.com">
+      </label>
+      <label>Current password
+        <input type="password" id="currentPassForEmail" autocomplete="current-password" placeholder="••••••••">
+      </label>
+    </div>
+    <button type="submit" class="btn fill" id="btnChangeEmail">Update email</button>
+  </form>
+  <p class="note" id="emailMsg"></p>
+</dialog>
+
 <!-- Firebase v10 Compat SDKs for drop-in browser usage -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
