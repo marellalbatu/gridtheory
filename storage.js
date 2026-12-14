@@ -1,12 +1,13 @@
 // Replace with your Firebase project's config from Project Settings
 const firebaseConfig = {
-  apiKey: "paste-your-real-api-key-here",
-  authDomain: "paste-your-real-auth-domain-here",
-  projectId: "paste-your-real-project-id-here",
-  storageBucket: "paste-your-real-storage-bucket-here",
-  messagingSenderId: "paste-your-real-sender-id-here",
-  appId: "paste-your-real-app-id-here"
-};
+    apiKey: "AIzaSyBB1B1cIh5pX0mueoF-_ydaeyb0_p7zu5o",
+    authDomain: "grid-theory.firebaseapp.com",
+    projectId: "grid-theory",
+    storageBucket: "grid-theory.firebasestorage.app",
+    messagingSenderId: "22467104468",
+    appId: "1:22467104468:web:26ad3d84b673dbeca17541",
+    measurementId: "G-JEBWV7BV68"
+  };
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
