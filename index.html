@@ -194,6 +194,26 @@
       <p class="note" id="emailMsg"></p>
 </dialog>
 
+<!-- Shows problems on the sign-in box -->
+<script>
+  const problems = [];
+  function showProblem(text) {
+    problems.push(text);
+    document.getElementById('authError').textContent = problems[0];
+  }
+  window.addEventListener('error', e => {
+    if (e.target.tagName === 'LINK' || e.target.tagName === 'IMG') return; // fonts, styles and pictures
+    const file = (e.target.src || e.filename || '').split('/').pop();
+    showProblem(e.message ? `Error in ${file || 'a file'}, line ${e.lineno}: ${e.message}` : `Could not load ${file}`);
+  }, true);
+  window.addEventListener('load', () => {
+    const showProblem = text => document.getElementById('authError').textContent = text;
+    if (typeof firebase === 'undefined') showProblem('Firebase did not load. Check your internet connection.');
+    else if (typeof auth === 'undefined') showProblem('storage.js is missing or has an error.');
+    else if (typeof signIn !== 'function') showProblem('script.js is missing, old, or has an error.');
+  });
+</script>
+
 <!-- Firebase v10 Compat SDKs for drop-in browser usage -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
