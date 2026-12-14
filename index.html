@@ -69,10 +69,13 @@
       <span class="note" id="userBadge"></span>
     </div>
 
-    <!-- Company Instagram Layout & Brand Customizer -->
+    <!-- Company Instagram Layout, Icon, Email & Brand Customizer -->
     <details class="card setup" id="customize">
-      <summary>Customize Instagram layout & brand theme</summary>
+      <summary>Customize Instagram layout, icon & account</summary>
       <div class="fields" style="margin-top:12px">
+        <label>Icon (Emoji or 1–4 Letters)
+          <input type="text" id="bIcon" maxlength="4" placeholder="G or ✨">
+        </label>
         <label>Grid Aspect Ratio
           <select id="bRatio">
             <option value="4/5">4:5 Portrait (2025/2026 IG Grid)</option>
@@ -94,12 +97,25 @@
           </select>
         </label>
         <label>Primary Brand Accent
-          <input type="color" id="bPrimary" value="#301010">
+          <input type="color" id="bPrimary" value="#3b2314">
         </label>
         <label>Secondary Accent
-          <input type="color" id="bSecondary" value="#103030">
+          <input type="color" id="bSecondary" value="#7c4d2b">
         </label>
       </div>
+
+      <form id="emailForm" class="fields" style="margin-top:8px">
+        <label>Change Account Email
+          <input type="email" id="newEmail" placeholder="new-email@company.com">
+        </label>
+        <label>Current Password (to confirm)
+          <input type="password" id="currentPassForEmail" placeholder="••••••••">
+        </label>
+        <div style="display:flex;align-items:end">
+          <button type="submit" class="btn" id="btnChangeEmail">Update Email</button>
+        </div>
+      </form>
+      <p class="note" id="emailMsg"></p>
     </details>
 
     <details class="card setup" id="setup" open>
@@ -120,7 +136,7 @@
     <div class="sched">
       <div class="card">
         <div class="cal" id="cal"></div>
-        <p class="note">Drag a post to move it (or change its date below). Teal = approved, lavender = waiting, burgundy = changes needed.</p>
+        <p class="note">Drag a post to move it (or change its date below). Top bar: green = approved, yellow = needs changes.</p>
       </div>
       <div class="card">
         <div class="eyebrow">Your grid preview</div>
@@ -142,7 +158,19 @@
   <aside>
     <div class="card"><div class="eyebrow">Month</div><select id="month" aria-label="Month"></select></div>
     <div class="card"><div class="eyebrow">To do</div><div id="todos"></div><form id="todoForm"><input id="newTodo" placeholder="Add a task, press Enter" aria-label="New task"></form></div>
-    <div class="card"><div class="eyebrow">Content mix</div><div id="mix"></div></div>
+    <div class="card">
+      <div class="eyebrow">Content mix</div>
+      <div id="mix"></div>
+      <details class="mix-edit">
+        <summary>Edit topics</summary>
+        <div id="topicList"></div>
+        <form id="topicForm" class="topic-add">
+          <input id="newTopic" placeholder="New topic name" aria-label="New topic name">
+          <input type="color" id="newTopicColor" value="#7c4d2b" aria-label="Topic color">
+          <button type="submit" class="btn">Add</button>
+        </form>
+      </details>
+    </div>
   </aside>
 </div>
 
@@ -150,7 +178,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="storage.js"></script>
 <script src="script.js"></script>
 </body>
