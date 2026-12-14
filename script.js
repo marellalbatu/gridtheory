@@ -2,24 +2,17 @@
 const $ = id => document.getElementById(id),
   esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-// Content pillars styled to complement the new palette
-const PILLARS = {
-  "Brand story": "#301010",
-  "Teaser": "#705050",
-  "Community": "#103030",
-  "Product": "#907070",
-  "Education": "#503030"
-};
-const BG = {
-  "Brand story": "#d0d0f0",
-  "Teaser": "#e6d8d8",
-  "Community": "#d4e3e3",
-  "Product": "#f0f0d0",
-  "Education": "#e2dada"
+// Default content pillars in brown & cream/white tones
+const DEFAULT_PILLARS = {
+  "Brand story": "#3b2314",
+  "Teaser": "#7c4d2b",
+  "Community": "#5c3a24",
+  "Product": "#a47148",
+  "Education": "#8c583a"
 };
 const TYPES = ["Single image", "Carousel", "Reel", "Story"];
 
-let posts = {}, todos = {}, brand = {}, setup = {}, db = null, assets = null, sel = null, confirmDel = false, urls = {};
+let posts = {}, todos = {}, brand = {}, setup = {}, topics = null, db = null, assets = null, sel = null, confirmDel = false, urls = {};
 let unsubscribers = [];
 
 const now = new Date(),
@@ -27,6 +20,7 @@ const now = new Date(),
   today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 let month = today.slice(0, 7);
 
+const activePillars = () => (topics && Object.keys(topics).length ? topics : DEFAULT_PILLARS);
 const label = (m, o) => new Date(m + '-15T12:00').toLocaleDateString('en-US', o);
 const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const inMonth = () => Object.entries(posts).filter(([, p]) => (p.date || '').startsWith(month)).sort((a, b) => a[1].date.localeCompare(b[1].date));
@@ -48,15 +42,35 @@ function remove(col, id) {
 const newId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 function tile(id, p) {
+  const pillars = activePillars();
   const im = (p.images || [])[0];
-  return `<button class="tile" data-open="${esc(id)}" draggable="true" style="background:${BG[p.pillar] || '#d0d0f0'}" title="${esc(p.title)}">${im ? `<img src="${esc(src(im))}" alt="">` : esc(p.title) + (p.type === 'Reel' ? ' ▶' : '')}<i class="dot ${esc(p.status)}"></i></button>`;
+  const statusClass = p.status === 'ok' ? 'status-ok' : (p.status === 'change' ? 'status-change' : '');
+  const bg = pillars[p.pillar] || '#d8c3a5';
+  return `<button class="tile ${statusClass}" data-open="${esc(id)}" draggable="true" style="background:${esc(bg)}" title="${esc(p.title)}">${im ? `<img src="${esc(src(im))}" alt="">` : esc(p.title) + (p.type === 'Reel' ? ' ▶' : '')}<i class="dot ${esc(p.status)}"></i></button>`;
+}
+
+function renderMix() {
+  const list = inMonth();
+  const pillars = activePillars();
+  $('mix').innerHTML = Object.entries(pillars).map(([n, c]) => {
+    const k = list.filter(([, p]) => p.pillar === n).length;
+    return `<div class="pill">${esc(n)} / ${k}<div class="bar"><i style="width:${list.length ? k / list.length * 100 : 0}%;background:${esc(c)}"></i></div></div>`;
+  }).join('');
+
+  if ($('topicList')) {$('topicList').innerHTML = Object.entries(pillars).map(([n, c]) => `
+      <div class="topic-row">
+        <i class="topic-swatch" style="background:${esc(c)}"></i>
+        <span>${esc(n)}</span>
+        <button type="button" class="link" data-deltopic="${esc(n)}" aria-label="Remove topic">×</button>
+      </div>
+    `).join('');
+  }
 }
 
 function renderViews() {
   const list = inMonth();
   if (!list.some(([i]) => i === sel)) sel = list[0]?.[0] || null;
-  $('mName').textContent = label(month, { month: 'long' });
-  $('sAll').textContent = list.length;
+  $('mName').textContent = label(month, { month: 'long' });$('sAll').textContent = list.length;
   const ok = list.filter(([, p]) => p.status === 'ok').length;
   $('sOk').textContent = ok;
   $('sWait').textContent = list.length - ok;
@@ -68,28 +82,26 @@ function renderViews() {
     h += `<div class="day ${date === today ? 'today' : ''}" data-date="${date}">${d}${list.filter(([, p]) => p.date === date).map(([i, p]) => tile(i, p)).join('')}</div>`;
   }
   $('cal').innerHTML = h;
-  $('grid').innerHTML = [...list].reverse().map(([i, p]) => tile(i, p)).join('');
-  $('list').innerHTML = list.map(([i, p]) => `<button class="row ${i === sel ? 'on' : ''}" data-open="${esc(i)}">${tile(i, p).replace('<button', '<span').replace('</button>', '</span>').replace(/data-open="[^"]*"/, '')}<span><b>${esc(p.title || 'Untitled')}</b><small>${nice(p.date)} · ${esc(p.type)}</small></span></button>`).join('') || '<p class="note">No posts this month yet. Tap “Add a post”.</p>';
-  $('mix').innerHTML = Object.entries(PILLARS).map(([n, c]) => {
-    const k = list.filter(([, p]) => p.pillar === n).length;
-    return `<div class="pill">${n} / ${k}<div class="bar"><i style="width:${list.length ? k / list.length * 100 : 0}%;background:${c}"></i></div></div>`;
-  }).join('');
+  $('grid').innerHTML = [...list].reverse().map(([i, p]) => tile(i, p)).join('');$('list').innerHTML = list.map(([i, p]) => `<button class="row ${i === sel ? 'on' : ''}" data-open="${esc(i)}">${tile(i, p).replace('<button', '<span').replace('</button>', '</span>').replace(/data-open="[^"]*"/, '')}<span><b>${esc(p.title || 'Untitled')}</b><small>${nice(p.date)} · ${esc(p.type)}</small></span></button>`).join('') || '<p class="note">No posts this month yet. Tap “Add a post”.</p>';
+  renderMix();
 
-  const months = new Set([today.slice(0, 7), month, ...Object.values(posts).map(p => (p.date || '').slice(0, 7)).filter(Boolean)]);
-  for (let i = 1; i < 4; i++) {
-    const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-    months.add(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`);
-  }
+  // Calendar year dropdown (Jan–Dec of selected year, plus any post months outside it)
+  const calYear = month.slice(0, 4);
+  const months = new Set();
+  for (let mo = 1; mo <= 12; mo++) months.add(`${calYear}-${pad(mo)}`);
+  Object.values(posts).forEach(p => { if ((p.date || '').length >= 7) months.add(p.date.slice(0, 7)); });
   $('month').innerHTML = [...months].sort().map(v => `<option value="${v}" ${v === month ? 'selected' : ''}>${label(v, { month: 'long', year: 'numeric' })}</option>`).join('');
 }
 
 function renderDetail() {
   const p = posts[sel], el = $('detail');
+  const pillars = activePillars();
   confirmDel = false;
   if (!p) { el.innerHTML = '<p class="note">Pick a post to see its photos and caption.</p>'; return; }
-  const opts = (a, v) => a.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('');
+  const opts = (a, v) => a.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('');
+  const pillarKeys = Object.keys(pillars);
   el.innerHTML = `<input class="title" data-f="title" value="${esc(p.title)}" aria-label="Post title" placeholder="Post title">
-  <div class="fields"><label>Date<input type="date" data-f="date" value="${esc(p.date)}"></label><label>Format<select data-f="type">${opts(TYPES, p.type)}</select></label><label>Content type<select data-f="pillar">${opts(Object.keys(PILLARS), p.pillar)}</select></label></div>
+  <div class="fields"><label>Date<input type="date" data-f="date" value="${esc(p.date)}"></label><label>Format<select data-f="type">${opts(TYPES, p.type)}</select></label><label>Content type<select data-f="pillar">${opts(pillarKeys, p.pillar)}</select></label></div>
   <div class="slides">${(p.images || []).map((i, n) => `<div class="slide"><img src="${esc(src(i))}" alt="Slide ${n + 1}"><button data-rm="${n}" aria-label="Remove slide">×</button></div>`).join('')}${assets ? '<label class="drop">+ Add photos<input type="file" id="file" accept="image/*" multiple hidden></label>' : '<p class="note">Photo uploads are unavailable.</p>'}</div>
   <label class="area">Caption<textarea rows="5" data-f="caption" placeholder="Write your caption">${esc(p.caption)}</textarea></label>
   <label class="area">Notes and changes<textarea rows="2" data-f="notes" placeholder="What needs fixing, shot list, ideas">${esc(p.notes)}</textarea></label>
@@ -102,18 +114,19 @@ function renderTodos() {
 
 function renderBrand() {
   for (const [id, k] of [['bName', 'name'], ['bHandle', 'handle'], ['bBio', 'bio']]) {
-    if (document.activeElement !== $(id)) $(id).value = brand[k] || '';
+    if (document.activeElement !== $(id))$(id).value = brand[k] || '';
   }
-  const l = (brand.name || 'Y')[0].toUpperCase();
-  $('logo').textContent = $('logo2').textContent = l;
+  if ($('bIcon') && document.activeElement !== $('bIcon'))$('bIcon').value = brand.icon || '';
+  const iconText = (brand.icon || brand.name || 'Y').trim().slice(0, 4).toUpperCase();
+  $('logo').textContent =$('logo2').textContent = iconText;
 
   // Apply company layout & theme customizations
   const root = document.documentElement.style;
   const ratio = brand.ratio || '4/5';
   const cols = brand.cols || '3';
   const gap = brand.gap || '2px';
-  const primary = brand.primary || '#301010';
-  const secondary = brand.secondary || '#103030';
+  const primary = brand.primary || '#3b2314';
+  const secondary = brand.secondary || '#7c4d2b';
 
   root.setProperty('--grid-ratio', ratio);
   root.setProperty('--grid-cols', cols);
@@ -121,11 +134,11 @@ function renderBrand() {
   root.setProperty('--brand-primary', primary);
   root.setProperty('--brand-secondary', secondary);
 
-  if ($('bRatio')) $('bRatio').value = ratio;
-  if ($('bCols')) $('bCols').value = cols;
-  if ($('bGap')) $('bGap').value = gap;
-  if ($('bPrimary') && document.activeElement !== $('bPrimary')) $('bPrimary').value = primary;
-  if ($('bSecondary') && document.activeElement !== $('bSecondary')) $('bSecondary').value = secondary;
+  if ($('bRatio'))$('bRatio').value = ratio;
+  if ($('bCols'))$('bCols').value = cols;
+  if ($('bGap'))$('bGap').value = gap;
+  if ($('bPrimary') && document.activeElement !== $('bPrimary'))$('bPrimary').value = primary;
+  if ($('bSecondary') && document.activeElement !== $('bSecondary'))$('bSecondary').value = secondary;
 }
 
 const all = () => { renderViews(); renderDetail(); renderTodos(); renderBrand(); };
@@ -147,7 +160,8 @@ document.addEventListener('click', e => {
     if (!t.classList.contains('row')) $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (t.id === 'add') {
     const id = newId();
-    posts[id] = { date: month === today.slice(0, 7) ? today : month + '-01', title: 'New post', type: TYPES[0], pillar: 'Product', status: 'wait', caption: '', notes: '', images: [] };
+    const firstPillar = Object.keys(activePillars())[0] || 'Product';
+    posts[id] = { date: month === today.slice(0, 7) ? today : month + '-01', title: 'New post', type: TYPES[0], pillar: firstPillar, status: 'wait', caption: '', notes: '', images: [] };
     sel = id;
     persist();
     renderViews();
@@ -180,18 +194,27 @@ document.addEventListener('click', e => {
     remove('todos', t.dataset.deltodo);
     delete todos[t.dataset.deltodo];
     renderTodos();
+  } else if (t.dataset.deltopic) {
+    const next = { ...activePillars() };
+    delete next[t.dataset.deltopic];
+    if (Object.keys(next).length) {
+      topics = next;
+      save('meta', 'topics', topics);
+      renderMix();
+      renderDetail();
+    }
   }
 });
 
 document.addEventListener('input', e => {
   const f = e.target.dataset.f;
-  if (f && posts[sel] && e.target.value !== '' || f && ['title', 'caption', 'notes'].includes(f)) {
+  if (f && posts[sel] && (e.target.value !== '' || ['title', 'caption', 'notes'].includes(f))) {
     posts[sel] = { ...posts[sel], [f]: e.target.value };
     if (f === 'date') month = e.target.value.slice(0, 7);
     persist();
     renderViews();
   }
-  const brandKeys = { bName: 'name', bHandle: 'handle', bBio: 'bio', bPrimary: 'primary', bSecondary: 'secondary' };
+  const brandKeys = { bName: 'name', bHandle: 'handle', bBio: 'bio', bIcon: 'icon', bPrimary: 'primary', bSecondary: 'secondary' };
   const k = brandKeys[e.target.id];
   if (k) {
     brand = { ...brand, [k]: e.target.value };
@@ -236,6 +259,40 @@ document.addEventListener('change', async e => {
   }
 });
 
+if ($('topicForm')) {$('topicForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const name = $('newTopic').value.trim();
+    if (!name) return;
+    const color = $('newTopicColor').value || '#7c4d2b';
+    topics = { ...activePillars(), [name]: color };
+    save('meta', 'topics', topics);
+    $('newTopic').value = '';
+    renderMix();
+    renderDetail();
+  });
+}
+
+if ($('emailForm')) {$('emailForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const nextEmail = $('newEmail').value.trim();
+    const pass = $('currentPassForEmail').value;
+    const user = auth.currentUser;
+    if (!user || !nextEmail || !pass) {
+      $('emailMsg').textContent = 'Enter a new email and your current password.';
+      return;
+    }
+    try {
+      const cred = firebase.auth.EmailAuthProvider.credential(user.email, pass);
+      await user.reauthenticateWithCredential(cred);
+      await user.verifyBeforeUpdateEmail(nextEmail);
+      $('emailMsg').textContent = `Verification link sent to ${nextEmail}. Confirm it to finish updating.`;
+      $('newEmail').value = '';$('currentPassForEmail').value = '';
+    } catch (err) {
+      $('emailMsg').textContent = err.message;
+    }
+  });
+}
+
 $('todoForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = $('newTodo').value.trim();
@@ -264,7 +321,7 @@ function renderSetup() {
   let n = 0;
   $('stages').innerHTML = STAGES.map(([name, steps]) => `<div><h3>${name}</h3>${steps.map(([t, how]) => {
     const k = 's' + (++n), v = setup[k] || {};
-    return `<div class="step"><label><input type="checkbox" data-step="${k}" ${v.done ? 'checked' : ''}><span>${esc(t)}</span></label><details data-d="${k}"><summary>How, and your notes</summary>${esc(how)}<textarea rows="2" data-note="${k}" placeholder="Save your answer or the result here">${esc(v.note)}</textarea></details></div>`;
+    return `<div class="step"><label><input type="checkbox" data-step="${k}" ${v.done ? 'checked' : ''}><span>${esc(t)}</span></label><details data-d="${k}"><summary>how + your notes</summary>${esc(how)}<textarea rows="2" data-note="${k}" placeholder="Save your answer or the result here">${esc(v.note)}</textarea></details></div>`;
   }).join('')}</div>`).join('');
   progress();
 }
@@ -282,59 +339,4 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset.note;
-  if (k) { setup[k] = { ...setup[k], note: e.target.value }; save('setup', k, setup[k]); }
-});
-
-// Authentication & Cloud Sync Lifecycle
-$('authForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  $('authError').textContent = '';
-  try {
-    await auth.signInWithEmailAndPassword($('authEmail').value.trim(), $('authPass').value);
-  } catch (err) {
-    $('authError').textContent = err.message;
-  }
-});
-
-$('btnSignup').addEventListener('click', async () => {
-  $('authError').textContent = '';
-  try {
-    await auth.createUserWithEmailAndPassword($('authEmail').value.trim(), $('authPass').value);
-  } catch (err) {
-    $('authError').textContent = err.message;
-  }
-});
-
-$('btnLogout').addEventListener('click', () => auth.signOut());
-
-auth.onAuthStateChanged(user => {
-  // Clear previous listeners
-  unsubscribers.forEach(fn => fn());
-  unsubscribers = [];
-
-  if (!user) {
-    $('authGate').hidden = false;
-    $('appShell').hidden = true;
-    posts = {}; todos = {}; brand = {}; setup = {};
-    return;
-  }
-
-  $('authGate').hidden = true;
-  $('appShell').hidden = false;
-  $('userBadge').textContent = user.email;
-
-  db = makeDatabase(user.uid);
-  assets = makePhotoStore(user.uid);
-  say('Synced to cloud workspace.');
-
-  const read = s => Object.fromEntries(s.docs.map(d => [d.id, { ...d.data() }]));
-  unsubscribers.push(
-    db.collection('posts').onSnapshot(s => { posts = read(s); renderViews(); renderDetail(); }),
-    db.collection('todos').onSnapshot(s => { todos = read(s); renderTodos(); }),
-    db.collection('setup').onSnapshot(s => { setup = read(s); renderSetup(); }),
-    db.doc('meta/brand').onSnapshot(s => { brand = s.exists ? { ...s.data() } : {}; renderBrand(); })
-  );
-});
-
-renderSetup();
-all();
+  if (k) { setup[k] = { ...setup[k], note: e.target.value
