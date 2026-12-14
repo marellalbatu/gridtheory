@@ -383,9 +383,6 @@ button.logo { cursor: pointer; }
 .account-photo { margin-top: 14px; }
 .account-photo .logo { width: 88px; height: 88px; font-size: 30px; background-color: var(--brand-secondary); color: #fff; }
 
-/* Posts / reels dropdown */
-#view { border: 1.5px solid currentColor; border-radius: 99px; padding: 8px 12px; background-color: #fff; font-weight: 700; }
-body.reels #grid .tile { aspect-ratio: 9 / 16 !important; }
 </style>
 </head>
 <body>
@@ -395,7 +392,7 @@ body.reels #grid .tile { aspect-ratio: 9 / 16 !important; }
   <div class="card auth-card">
     <div class="eyebrow">Company Workspace</div>
     <h2>Sign in to Grid Theory</h2>
-    <p class="note">Version 3</p>
+    <p class="note">Version 4</p>
     <p class="note">Log in with your company account to sync your grid, calendar, and brand settings across devices.</p>
     <form id="authForm">
       <div class="auth-field">
@@ -496,10 +493,6 @@ body.reels #grid .tile { aspect-ratio: 9 / 16 !important; }
         <h2>Schedule</h2>
       </div>
       <div class="head-acts">
-        <select id="view" aria-label="Choose schedule">
-          <option value="posts">Instagram posts</option>
-          <option value="reels">Instagram reels</option>
-        </select>
         <button class="btn fill" id="add">+ Add a post</button>
       </div>
     </div>
@@ -660,13 +653,11 @@ const now = new Date(),
   pad = n => String(n).padStart(2, '0'),
   today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 let month = today.slice(0, 7);
-let view = 'posts'; // 'posts' or 'reels'
 
 const activePillars = () => (topics && Object.keys(topics).length ? topics : DEFAULT_PILLARS);
 const label = (m, o) => new Date(m + '-15T12:00').toLocaleDateString('en-US', o);
 const nice = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 const inMonth = () => Object.entries(posts).filter(([, p]) => (p.date || '').startsWith(month)).sort((a, b) => a[1].date.localeCompare(b[1].date));
-const inView = () => inMonth().filter(([, p]) => (p.type === 'Reel') === (view === 'reels'));
 const src = i => i;
 const say = t => $('status').textContent = t;
 const fail = () => say("That change didn't save. Check your connection and try again.");
@@ -711,10 +702,7 @@ function renderMix() {
 }
 
 function renderViews() {
-  const monthList = inMonth(), list = inView();
-  document.body.classList.toggle('reels', view === 'reels');
-  $('view').value = view;
-  $('add').textContent = view === 'reels' ? '+ Add a reel' : '+ Add a post';
+  const monthList = inMonth(), list = monthList;
   if (!list.some(([i]) => i === sel)) sel = list[0]?.[0] || null;
   $('mName').textContent = label(month, { month: 'long' });$('sAll').textContent = monthList.length;
   const ok = monthList.filter(([, p]) => p.status === 'ok').length;
@@ -810,7 +798,7 @@ document.addEventListener('click', e => {
   } else if (t.id === 'add') {
     const id = newId();
     const firstPillar = Object.keys(activePillars())[0] || 'Product';
-    posts[id] = { date: month === today.slice(0, 7) ? today : month + '-01', title: view === 'reels' ? 'New reel' : 'New post', type: view === 'reels' ? 'Reel' : TYPES[0], pillar: firstPillar, status: 'wait', caption: '', notes: '', images: [] };
+    posts[id] = { date: month === today.slice(0, 7) ? today : month + '-01', title: 'New post', type: TYPES[0], pillar: firstPillar, status: 'wait', caption: '', notes: '', images: [] };
     sel = id;
     persist();
     renderViews();
@@ -859,7 +847,6 @@ document.addEventListener('input', e => {
   const f = e.target.dataset.f;
   if (f && posts[sel] && (e.target.value !== '' || ['title', 'caption', 'notes'].includes(f))) {
     posts[sel] = { ...posts[sel], [f]: e.target.value };
-    if (f === 'type') view = e.target.value === 'Reel' ? 'reels' : 'posts';
     if (f === 'date') month = e.target.value.slice(0, 7);
     persist();
     renderViews();
@@ -875,12 +862,7 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.id === 'view') {
-    view = t.value;
-    sel = null;
-    renderViews();
-    renderDetail();
-  } else if (t.id === 'month') {
+  if (t.id === 'month') {
     month = t.value;
     sel = null;
     renderViews();
