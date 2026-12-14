@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid Theory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Auth Modal / Gate -->
+<div class="auth-gate" id="authGate">
+  <div class="card auth-card">
+    <div class="eyebrow">Company Workspace</div>
+    <h2>Sign in to Grid Theory</h2>
+    <p class="note">Log in with your company account to sync your grid, calendar, and brand settings across devices.</p>
+    <form id="authForm">
+      <div class="auth-field">
+        <label for="authEmail">Work Email</label>
+        <input type="email" id="authEmail" required placeholder="team@company.com">
+      </div>
+      <div class="auth-field">
+        <label for="authPass">Password</label>
+        <input type="password" id="authPass" required placeholder="••••••••">
+      </div>
+      <p class="note error" id="authError"></p>
+      <div class="acts">
+        <button type="submit" class="btn fill" id="btnLogin">Log In</button>
+        <button type="button" class="btn" id="btnSignup">Create Company Account</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="app" id="appShell" hidden>
+  <nav class="rail" aria-label="Sections">
+    <div class="logo" id="logo">Y</div>
+    <a href="#top" title="Overview">⌂</a>
+    <a href="#customize" title="Customize Grid">❖</a>
+    <a href="#setup" title="Setup">✓</a>
+    <a href="#schedule" title="Calendar">▦</a>
+    <a href="#posts" title="Posts">✎</a>
+    <button class="rail-btn" id="btnLogout" title="Sign out">⎋</button>
+  </nav>
+
+  <main>
+    <section class="hero" id="top">
+      <div>
+        <input class="brand" id="bName" aria-label="Brand name" placeholder="Your brand name">
+        <h1><span id="mName"></span><br>Grid Theory</h1>
+        <div class="steps">
+          <div><b>01</b>Plan the month's posts and add your photos</div>
+          <div><b>02</b>Approve each post, or note what to change</div>
+          <div><b>03</b>Copy the caption and post it on the day</div>
+        </div>
+      </div>
+      <div class="card stats">
+        <div><b id="sAll">0</b>posts this month</div>
+        <div><b id="sOk">0</b>approved</div>
+        <div><b id="sWait">0</b>to review</div>
+      </div>
+    </section>
+
+    <div class="status-bar">
+      <p class="note" id="status">Connecting to workspace…</p>
+      <span class="note" id="userBadge"></span>
+    </div>
+
+    <!-- Company Instagram Layout & Brand Customizer -->
+    <details class="card setup" id="customize">
+      <summary>Customize Instagram layout & brand theme</summary>
+      <div class="fields" style="margin-top:12px">
+        <label>Grid Aspect Ratio
+          <select id="bRatio">
+            <option value="4/5">4:5 Portrait (2025/2026 IG Grid)</option>
+            <option value="1/1">1:1 Classic Square</option>
+            <option value="9/16">9:16 Reels / Vertical</option>
+          </select>
+        </label>
+        <label>Grid Columns
+          <select id="bCols">
+            <option value="3">3 Columns (Standard Profile)</option>
+            <option value="4">4 Columns (Wide Campaign View)</option>
+          </select>
+        </label>
+        <label>Grid Gap
+          <select id="bGap">
+            <option value="2px">2px (Tight IG Grid)</option>
+            <option value="8px">8px (Editorial Spacing)</option>
+            <option value="0px">0px (Seamless)</option>
+          </select>
+        </label>
+        <label>Primary Brand Accent
+          <input type="color" id="bPrimary" value="#301010">
+        </label>
+        <label>Secondary Accent
+          <input type="color" id="bSecondary" value="#103030">
+        </label>
+      </div>
+    </details>
+
+    <details class="card setup" id="setup" open>
+      <summary>Set up my Grid Theory plan</summary>
+      <p class="note" id="progText"></p>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="stages" id="stages"></div>
+    </details>
+
+    <div class="head" id="schedule">
+      <div>
+        <div class="eyebrow">Post by post</div>
+        <h2>Schedule</h2>
+      </div>
+      <button class="btn fill" id="add">+ Add a post</button>
+    </div>
+
+    <div class="sched">
+      <div class="card">
+        <div class="cal" id="cal"></div>
+        <p class="note">Drag a post to move it (or change its date below). Teal = approved, lavender = waiting, burgundy = changes needed.</p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Your grid preview</div>
+        <div class="prof">
+          <div class="logo" id="logo2">Y</div>
+          <input class="brand" id="bHandle" placeholder="@yourhandle" aria-label="Handle" style="text-transform:none">
+        </div>
+        <textarea class="bio" id="bBio" rows="2" placeholder="Write your bio" aria-label="Bio"></textarea>
+        <div class="grid" id="grid"></div>
+      </div>
+    </div>
+
+    <div class="work" id="posts">
+      <div class="list" id="list"></div>
+      <div class="card" id="detail"></div>
+    </div>
+  </main>
+
+  <aside>
+    <div class="card"><div class="eyebrow">Month</div><select id="month" aria-label="Month"></select></div>
+    <div class="card"><div class="eyebrow">To do</div><div id="todos"></div><form id="todoForm"><input id="newTodo" placeholder="Add a task, press Enter" aria-label="New task"></form></div>
+    <div class="card"><div class="eyebrow">Content mix</div><div id="mix"></div></div>
+  </aside>
+</div>
+
+<!-- Firebase v10 Compat SDKs for drop-in browser usage -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="storage.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
