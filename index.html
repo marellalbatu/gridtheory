@@ -173,7 +173,13 @@
     </div>
   </aside>
 </div>
-
+<script>
+window.addEventListener('error', e => {
+  document.getElementById('authError').textContent =
+    e.message ? `${e.message} (${e.filename}, line ${e.lineno})`
+              : `Could not load ${e.target.src || e.target.href}`;
+}, true);
+</script>
 <!-- Firebase v10 Compat SDKs for drop-in browser usage -->
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
