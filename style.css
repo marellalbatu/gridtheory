@@ -356,3 +356,4 @@ aside {
 .todo span { flex: 1; overflow-wrap: anywhere; }
 .todo.done span { text-decoration: line-through; color: var(--mute); }
 #newTodo { width: 100%; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--bg-page); }
+#view { display: none !important; }
