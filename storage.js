@@ -1,11 +1,11 @@
 // Replace with your Firebase project's config from Project Settings
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "paste-your-real-api-key-here",
+  authDomain: "paste-your-real-auth-domain-here",
+  projectId: "paste-your-real-project-id-here",
+  storageBucket: "paste-your-real-storage-bucket-here",
+  messagingSenderId: "paste-your-real-sender-id-here",
+  appId: "paste-your-real-app-id-here"
 };
 
 firebase.initializeApp(firebaseConfig);
