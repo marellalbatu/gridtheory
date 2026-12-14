@@ -120,8 +120,12 @@ function renderBrand() {
     if (document.activeElement !== $(id)) $(id).value = brand[k] || '';
   }
   if ($('bIcon') && document.activeElement !== $('bIcon')) $('bIcon').value = brand.icon || '';
-  const iconText = (brand.icon || brand.name || 'Y').trim().slice(0, 4).toUpperCase();
-  $('logo').textContent = $('logo2').textContent = iconText;
+  // The circle shows the photo, or the chosen icon. It never uses the brand name.
+  for (const id of ['logo', 'logo2', 'logo3']) {
+    $(id).style.backgroundImage = brand.photo ? `url("${brand.photo}")` : '';
+    $(id).textContent = brand.photo ? '' : (brand.icon || '+').trim();
+  }
+  $('removePhoto').hidden = !brand.photo;
 
   // Apply company layout & theme customizations
   const root = document.documentElement.style;
@@ -156,7 +160,16 @@ function move(id, date) {
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
-  if (t.dataset.open) {
+  if (t.id === 'logo' || t.id === 'logo2') {
+    $('currentEmail').textContent = 'Signed in as ' + (auth.currentUser?.email || '');
+    $('emailMsg').textContent = $('photoMsg').textContent = '';
+    $('account').showModal();
+  } else if (t.id === 'removePhoto') {
+    const { photo, ...rest } = brand;
+    brand = rest;
+    save('meta', 'brand', brand);
+    renderBrand();
+  } else if (t.dataset.open) {
     sel = t.dataset.open;
     renderViews();
     renderDetail();
@@ -243,6 +256,20 @@ document.addEventListener('change', async e => {
     todos[i] = { ...todos[i], done: t.checked };
     save('todos', i, todos[i]);
     renderTodos();
+  } else if (t.id === 'photoFile') {
+    const file = t.files[0];
+    if (!file) return;
+    $('photoMsg').textContent = 'Uploading…';
+    try {
+      const { url } = await assets.upload(file);
+      brand = { ...brand, photo: url };
+      save('meta', 'brand', brand);
+      renderBrand();
+      $('photoMsg').textContent = 'Photo updated.';
+    } catch (err) {
+      $('photoMsg').textContent = "Couldn't read that image. Try a JPG or PNG.";
+    }
+    t.value = '';
   } else if (t.id === 'file') {
     const id = sel;
     say('Uploading to cloud…');
@@ -375,6 +402,7 @@ auth.onAuthStateChanged(user => {
   unsubscribers = [];
 
   if (!user) {
+    $('account').close();
     $('authGate').hidden = false;
     $('appShell').hidden = true;
     posts = {}; todos = {}; brand = {}; setup = {}; topics = null;
