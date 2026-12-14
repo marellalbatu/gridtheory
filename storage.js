@@ -1,18 +1,17 @@
 // Replace with your Firebase project's config from Project Settings
 const firebaseConfig = {
-    apiKey: "AIzaSyBB1B1cIh5pX0mueoF-_ydaeyb0_p7zu5o",
-    authDomain: "grid-theory.firebaseapp.com",
-    projectId: "grid-theory",
-    storageBucket: "grid-theory.firebasestorage.app",
-    messagingSenderId: "22467104468",
-    appId: "1:22467104468:web:26ad3d84b673dbeca17541",
-    measurementId: "G-JEBWV7BV68"
-  };
+  apiKey: "AIzaSyBB1B1cIh5pX0mueoF-_ydaeyb0_p7zu5o",
+  authDomain: "grid-theory.firebaseapp.com",
+  projectId: "grid-theory",
+  storageBucket: "grid-theory.firebasestorage.app",
+  messagingSenderId: "22467104468",
+  appId: "1:22467104468:web:26ad3d84b673dbeca17541",
+  measurementId: "G-JEBWV7BV68"
+};
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const firestore = firebase.firestore();
-const storage = firebase.storage();
 
 // Scopes all collections and documents to the logged-in company's UID
 function makeDatabase(uid) {
@@ -27,7 +26,7 @@ function makeDatabase(uid) {
   };
 }
 
-// Resizes photos client-side for fast loading, then uploads to Firebase Cloud Storage
+// Compresses photos client-side into compact data URLs stored in Firestore
 function makePhotoStore() {
   return {
     async upload(file) {
