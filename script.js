@@ -339,4 +339,56 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset.note;
-  if (k) { setup[k] = { ...setup[k], note: e.target.value
+  if (k) { setup[k] = { ...setup[k], note: e.target.value }; save('setup', k, setup[k]); }
+});
+
+// ---------- Login, sign up, sign out ----------
+const read = s => Object.fromEntries(s.docs.map(d => [d.id, { ...d.data() }]));
+const typing = () => /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+
+// Forget the last account's data
+function clearData() {
+  unsubscribers.forEach(stop => stop());
+  unsubscribers = [];
+  Object.values(timers).forEach(clearTimeout);
+  posts = {}; todos = {}; brand = {}; setup = {}; topics = null; sel = null; db = null;
+}
+
+// Load this account's data and keep it in sync
+function startSync(uid) {
+  db = makeDatabase(uid);
+  assets = makePhotoStore();
+  const problem = err => say("Couldn't load your data: " + err.message);
+  unsubscribers = [
+    db.collection('posts').onSnapshot(s => { posts = read(s); renderViews(); if (!typing()) renderDetail(); say('Synced.'); }, problem),
+    db.collection('todos').onSnapshot(s => { todos = read(s); renderTodos(); }, problem),
+    db.collection('setup').onSnapshot(s => { setup = read(s); if (!typing()) renderSetup(); else progress(); }, problem),
+    db.doc('meta/brand').onSnapshot(s => { brand = s.exists ? { ...s.data() } : {}; renderBrand(); }, problem),
+    db.doc('meta/topics').onSnapshot(s => { topics = s.exists ? { ...s.data() } : null; renderMix(); if (!typing()) renderDetail(); }, problem)
+  ];
+}
+
+auth.onAuthStateChanged(user => {
+  clearData();
+  $('authGate').hidden = !!user;
+  $('appShell').hidden = !user;
+  if ($('userBadge')) $('userBadge').textContent = user ? user.email : '';
+  renderSetup();
+  all();
+  if (user) startSync(user.uid);
+});
+
+async function signIn(action) {
+  $('authError').textContent = '';
+  if (!$('authForm').reportValidity()) return;
+  try {
+    await auth[action]($('authEmail').value.trim(), $('authPass').value);
+    $('authPass').value = '';
+  } catch (err) {
+    $('authError').textContent = err.message;
+  }
+}
+
+$('authForm').addEventListener('submit', e => { e.preventDefault(); signIn('signInWithEmailAndPassword'); });
+$('btnSignup').addEventListener('click', () => signIn('createUserWithEmailAndPassword'));
+$('btnLogout').addEventListener('click', () => auth.signOut());
