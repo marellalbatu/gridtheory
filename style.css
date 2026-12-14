@@ -240,7 +240,8 @@ aside {
 .setup summary { cursor: pointer; font: 600 22px 'Playfair Display', serif; color: var(--brand-primary); }
 .prog { height: 8px; background: var(--bg-tint); border-radius: 9px; margin: 10px 0; }
 .prog i { display: block; height: 100%; width: 0; background: var(--brand-secondary); border-radius: 9px; transition: width 0.25s; }
-.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 4px 20px; }
+.stages { columns: 250px; column-gap: 20px; }
+.stages > div { break-inside: avoid; margin-bottom: 8px; }
 .stages h3 { font: 700 14px 'Lennon', 'DM Sans', sans-serif; color: var(--brand-secondary); margin: 12px 0 4px; }
 .step { border-bottom: 1px solid var(--line); padding: 6px 0; }
 .step label { display: flex; gap: 8px; align-items: start; }
@@ -356,4 +357,13 @@ aside {
 .todo span { flex: 1; overflow-wrap: anywhere; }
 .todo.done span { text-decoration: line-through; color: var(--mute); }
 #newTodo { width: 100%; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px; background: var(--bg-page); }
-#view { display: none !important; }
+
+/* Account icon and window */
+.logo { padding: 0; flex: none; background-size: cover; background-position: center; }
+button.logo { cursor: pointer; }
+#account { width: min(520px, 92vw); max-height: 90vh; overflow: auto; }
+#account::backdrop { background: #0008; }
+.account-head, .account-photo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.account-head { justify-content: space-between; }
+.account-photo { margin-top: 14px; }
+.account-photo .logo { width: 88px; height: 88px; font-size: 30px; }
