@@ -367,3 +367,12 @@ button.logo { cursor: pointer; }
 .account-head { justify-content: space-between; }
 .account-photo { margin-top: 14px; }
 .account-photo .logo { width: 88px; height: 88px; font-size: 30px; }
+/* Account icon and window */
+.logo { padding: 0; flex: none; background-size: cover; background-position: center; }
+button.logo { cursor: pointer; }
+#account { width: min(520px, 92vw); max-height: 90vh; overflow: auto; padding: 24px; }
+#account::backdrop { background: #0008; }
+.account-head, .account-photo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.account-head { justify-content: space-between; }
+.account-photo { margin: 20px 0; }
+.account-photo .logo { width: 88px; height: 88px; font-size: 30px; }
